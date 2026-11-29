@@ -1,4 +1,4 @@
-import React, { useState, useEffect ,useRef} from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import Calendar from "../Components/Calendar";
@@ -11,7 +11,8 @@ const AppointmentPlanner = () => {
   const [type, setType] = useState("");
   const location = useLocation();
   const appointmentCardRefs = useRef({});
-  const [highlightedAppointmentId, setHighlightedAppointmentId] = useState(null);
+  const [highlightedAppointmentId, setHighlightedAppointmentId] =
+    useState(null);
   /**Upcoming Appointments */
   const upcomingAppointments = [
     {
@@ -143,15 +144,15 @@ const AppointmentPlanner = () => {
       ? JSON.parse(savedUpcomingAppointments)
       : upcomingAppointments;
   });
-   useEffect(() => {
+  useEffect(() => {
     const appointmentId = new URLSearchParams(location.search).get(
-      "appointmentId"
+      "appointmentId",
     );
 
     if (!appointmentId) return;
 
     const appointmentExists = appointments.some(
-      (appointment) => String(appointment.id) === appointmentId
+      (appointment) => String(appointment.id) === appointmentId,
     );
 
     if (!appointmentExists) return;
