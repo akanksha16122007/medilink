@@ -56,7 +56,7 @@ const Login = () => {
         <form onSubmit={handleSubmit}>
           <label>Email</label>
           <div className="input-field">
-            <i class="fa-regular fa-envelope"></i>
+            <i className="fa-regular fa-envelope"></i>
             <input
               type="email"
               className="email"
@@ -69,7 +69,7 @@ const Login = () => {
 
           <label>Password</label>
           <div className="password-field">
-            <i class="fa-solid fa-unlock-keyhole"></i>
+            <i className="fa-solid fa-unlock-keyhole"></i>
             <input
               type={showPassword ? "text" : "password"}
               className="pass"
@@ -82,12 +82,13 @@ const Login = () => {
             <button
               type="button"
               className="show-password"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? (
-                <i class="fa-solid fa-eye"></i>
+                <i className="fa-solid fa-eye"></i>
               ) : (
-                <i class="fa fa-eye-slash" aria-hidden="true"></i>
+                <i className="fa fa-eye-slash" aria-hidden="true"></i>
               )}
             </button>
           </div>
