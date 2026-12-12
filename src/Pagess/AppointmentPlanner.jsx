@@ -1,10 +1,61 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import Calendar from "../Components/Calendar";
+/**Upcoming Appointments */
+const upcomingAppointments = [
+  {
+    id: 1,
+    doctor: "Dr. Riya Sharma",
+    specialist: "Cardiologist",
+    date: "2026-10-18",
+    time: "10:30 AM",
+    type: "In-person visit",
+  },
+  {
+    id: 2,
+    doctor: "Dr. Arjun Mehta",
+    specialist: "Dermatologist",
+    date: "2026-10-19",
+    time: "12:00 PM",
+    type: "Online consultation",
+  },
+  {
+    id: 3,
+    doctor: "Dr. Neha Kapoor",
+    specialist: "General Physician",
+    date: "2026-10-20",
+    time: "09:00 AM",
+    type: "In-person visit",
+  },
+  {
+    id: 4,
+    doctor: "Dr. Kabir Singh",
+    specialist: "Orthopedic",
+    date: "2026-10-22",
+    time: "04:30 PM",
+    type: "In-person visit",
+  },
+  {
+    id: 5,
+    doctor: "Dr. Ananya Verma",
+    specialist: "Dentist",
+    date: "2026-10-24",
+    time: "11:15 AM",
+    type: "Online consultation",
+  },
+  {
+    id: 6,
+    doctor: "Dr. Rahul Malhotra",
+    specialist: "Neurologist",
+    date: "2026-10-26",
+    time: "02:00 PM",
+    type: "In-person visit",
+  },
+];
 const AppointmentPlanner = () => {
   const [showModal, setShowModal] = useState(false);
-  const [doctor, setDoctor] = useState("");
+
   const [specialist, setSpecialist] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -13,57 +64,7 @@ const AppointmentPlanner = () => {
   const appointmentCardRefs = useRef({});
   const [highlightedAppointmentId, setHighlightedAppointmentId] =
     useState(null);
-  /**Upcoming Appointments */
-  const upcomingAppointments = [
-    {
-      id: 1,
-      doctor: "Dr. Riya Sharma",
-      specialist: "Cardiologist",
-      date: "2026-10-18",
-      time: "10:30 AM",
-      type: "In-person visit",
-    },
-    {
-      id: 2,
-      doctor: "Dr. Arjun Mehta",
-      specialist: "Dermatologist",
-      date: "2026-10-19",
-      time: "12:00 PM",
-      type: "Online consultation",
-    },
-    {
-      id: 3,
-      doctor: "Dr. Neha Kapoor",
-      specialist: "General Physician",
-      date: "2026-10-20",
-      time: "09:00 AM",
-      type: "In-person visit",
-    },
-    {
-      id: 4,
-      doctor: "Dr. Kabir Singh",
-      specialist: "Orthopedic",
-      date: "2026-10-22",
-      time: "04:30 PM",
-      type: "In-person visit",
-    },
-    {
-      id: 5,
-      doctor: "Dr. Ananya Verma",
-      specialist: "Dentist",
-      date: "2026-10-24",
-      time: "11:15 AM",
-      type: "Online consultation",
-    },
-    {
-      id: 6,
-      doctor: "Dr. Rahul Malhotra",
-      specialist: "Neurologist",
-      date: "2026-10-26",
-      time: "02:00 PM",
-      type: "In-person visit",
-    },
-  ];
+
   /**Recent Appointments */
   const recentAppointments = [
     {
