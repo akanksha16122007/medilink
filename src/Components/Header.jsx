@@ -1,9 +1,8 @@
-
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Notifications from "./Notifications";
 
-const Header = ({ darkMode, toggleTheme }) => {
+const Header = ({ darkMode, toggleTheme, onMobileMenuToggle }) => {
   const getStoredUser = () => {
     try {
       return JSON.parse(localStorage.getItem("user"));
@@ -20,8 +19,7 @@ const Header = ({ darkMode, toggleTheme }) => {
   const location = useLocation();
 
   const isAuthPage =
-    location.pathname === "/login" ||
-    location.pathname === "/signup";
+    location.pathname === "/login" || location.pathname === "/signup";
 
   useEffect(() => {
     setUser(getStoredUser());
@@ -93,14 +91,24 @@ const Header = ({ darkMode, toggleTheme }) => {
           <span>MediLink</span>
         </Link>
 
+        {/* <button
+          type="button"
+          className="menu-btn"
+          onClick={() => setMenuOpen((previous) => !previous)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+        >
+          ☰
+        </button> */}
+        {/* Hamburger button for opening the mobile sidebar */}
         <button
           type="button"
           className="menu-btn"
-          onClick={() =>
-            setMenuOpen((previous) => !previous)
-          }
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
+          onClick={() => {
+            // Open or close the sidebar using the state from App.js
+            onMobileMenuToggle();
+          }}
+          aria-label="Toggle sidebar"
         >
           ☰
         </button>
@@ -116,32 +124,25 @@ const Header = ({ darkMode, toggleTheme }) => {
                 onClick={() => {
                   sessionStorage.setItem(
                     "glossaryReturnPath",
-                    location.pathname + location.search
+                    location.pathname + location.search,
                   );
 
                   sessionStorage.setItem(
                     "glossaryScrollY",
-                    String(window.scrollY)
+                    String(window.scrollY),
                   );
 
                   closeMenu();
                 }}
               >
-                <i
-                  className="fa-solid fa-book-medical"
-                  aria-hidden="true"
-                />
+                <i className="fa-solid fa-book-medical" aria-hidden="true" />
                 <span>Medical Glossary</span>
               </Link>
             </>
           )}
 
           {isAuthPage ? (
-            <Link
-              to="/login"
-              className="login-btn"
-              onClick={closeMenu}
-            >
+            <Link to="/login" className="login-btn" onClick={closeMenu}>
               Login
             </Link>
           ) : user ? (
@@ -159,11 +160,7 @@ const Header = ({ darkMode, toggleTheme }) => {
               </div>
             </div>
           ) : (
-            <Link
-              to="/login"
-              className="login-btn"
-              onClick={closeMenu}
-            >
+            <Link to="/login" className="login-btn" onClick={closeMenu}>
               Login
             </Link>
           )}
@@ -175,13 +172,9 @@ const Header = ({ darkMode, toggleTheme }) => {
           <button
             type="button"
             className="speech-floating-btn"
-            onClick={() =>
-              setShowSpeechTools((previous) => !previous)
-            }
+            onClick={() => setShowSpeechTools((previous) => !previous)}
             aria-label={
-              showSpeechTools
-                ? "Close speech controls"
-                : "Open speech controls"
+              showSpeechTools ? "Close speech controls" : "Open speech controls"
             }
             aria-expanded={showSpeechTools}
             title="Text-to-speech controls"
@@ -215,9 +208,7 @@ const Header = ({ darkMode, toggleTheme }) => {
               </div>
 
               <div className="voice-settings">
-                <label htmlFor="speech-rate">
-                  Reading speed
-                </label>
+                <label htmlFor="speech-rate">Reading speed</label>
 
                 <select
                   id="speech-rate"

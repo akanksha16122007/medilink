@@ -1,67 +1,103 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-const Sidebar = () => {
+
+// Receive mobile sidebar state and close function from App.js
+const Sidebar = ({ mobileOpen, onMobileClose }) => {
+  // Preserve the existing desktop sidebar preference
   const [Open, setOpen] = useState(() => {
     const value = localStorage.getItem("sideBarOpen");
+
     if (value === null) {
       return true;
     }
+
     return JSON.parse(value);
   });
+
+  // Handles expand/collapse functionality on desktop
   const handleClick = () => {
     setOpen(!Open);
     localStorage.setItem("sideBarOpen", !Open);
   };
+
+  // Closes the sidebar when a navigation link is selected
+  const handleNavigation = () => {
+    onMobileClose();
+  };
+
   return (
-    <div className={Open ? "sidebar open" : "sidebar closed"}>
+    <div
+      className={`sidebar ${Open ? "open" : "closed"} ${
+        mobileOpen ? "mobile-open" : ""
+      }`}
+    >
       <ul className="listItems">
+        {/* Existing desktop sidebar expand/collapse button */}
         <li onClick={handleClick} className="menu-icon">
           <i className="fa-solid fa-bars desktop-menu-icon"></i>
         </li>
+
+        {/* Home navigation link */}
         <li>
-          <Link to="/">
-            <i class="fa-solid fa-house"></i>
-            {Open && <span> Home</span>}
+          <Link to="/" onClick={handleNavigation}>
+            <i className="fa-solid fa-house"></i>
+            {(Open || mobileOpen) && <span> Home</span>}
           </Link>
         </li>
+
+        {/* Dashboard navigation link */}
         <li>
-          <Link to="/dashboard">
-            <i class="fa-solid fa-chart-simple"></i>{" "}
-            {Open && <span> Dashboard</span>}
+          <Link to="/dashboard" onClick={handleNavigation}>
+            <i className="fa-solid fa-chart-simple"></i>
+            {(Open || mobileOpen) && <span> Dashboard</span>}
           </Link>
         </li>
+
+        {/* Medical records navigation link */}
         <li>
-          <Link to="/records">
-            <i class="fa-regular fa-file-lines"></i>{" "}
-            {Open && <span> Records</span>}
+          <Link to="/records" onClick={handleNavigation}>
+            <i className="fa-regular fa-file-lines"></i>
+            {(Open || mobileOpen) && <span> Records</span>}
           </Link>
         </li>
+
+        {/* Appointment planner navigation link */}
         <li>
-          <Link to="/AppointmentPlanner">
-            <i class="fa-regular fa-calendar"></i>{" "}
-            {Open && <span> Appointment Planner</span>}
+          <Link to="/AppointmentPlanner" onClick={handleNavigation}>
+            <i className="fa-regular fa-calendar"></i>
+            {(Open || mobileOpen) && <span> Appointment Planner</span>}
           </Link>
         </li>
+
+        {/* Profile navigation link */}
         <li>
-          <Link to="/profile">
-            <i class="fa-solid fa-user"></i> {Open && <span> Profile</span>}
+          <Link to="/profile" onClick={handleNavigation}>
+            <i className="fa-solid fa-user"></i>
+            {(Open || mobileOpen) && <span> Profile</span>}
           </Link>
         </li>
+
+        {/* Health insurance navigation link */}
         <li>
-          <Link to="/HealthInsurance">
-            <i class="fa-solid fa-heart-circle-check"></i>{" "}
-            {Open && <span> Health Insurance</span>}
+          <Link to="/HealthInsurance" onClick={handleNavigation}>
+            <i className="fa-solid fa-heart-circle-check"></i>
+            {(Open || mobileOpen) && <span> Health Insurance</span>}
           </Link>
         </li>
+
+        {/* Document vault navigation link */}
         <li>
-          <Link to="/DocumentVault">
-            <i class="fa-regular fa-folder-open"></i>{" "}
-            {Open && <span> Document Vault</span>}
+          <Link to="/DocumentVault" onClick={handleNavigation}>
+            <i className="fa-regular fa-folder-open"></i>
+            {(Open || mobileOpen) && <span> Document Vault</span>}
           </Link>
         </li>
+
+        {/* Settings navigation link */}
         <li>
-          <Link to="/settings">
-            <i class="fa-solid fa-gear"></i> {Open && <span> Settings</span>}
+          <Link to="/settings" onClick={handleNavigation}>
+            <i className="fa-solid fa-gear"></i>
+            {(Open || mobileOpen) && <span> Settings</span>}
           </Link>
         </li>
       </ul>

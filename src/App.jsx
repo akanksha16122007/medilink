@@ -1,16 +1,7 @@
 import "./App.css";
-import React, {
-  createContext,
-  useContext,
-  useState
-} from "react";
+import React, { createContext, useContext, useState } from "react";
 
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
@@ -41,6 +32,18 @@ export const ThemeContext = createContext();
 function AppShell() {
   const { darkMode, toggleTheme } = useContext(ThemeContext);
   const location = useLocation();
+  // State to control the mobile sidebar visibility
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // Opens or closes the mobile sidebar
+  const toggleMobileSidebar = () => {
+    setMobileSidebarOpen((previous) => !previous);
+  };
+
+  // Closes the mobile sidebar
+  const closeMobileSidebar = () => {
+    setMobileSidebarOpen(false);
+  };
 
   // Valid defined paths in the application
   const validPaths = [
@@ -55,25 +58,41 @@ function AppShell() {
     "/emergency-id",
     "/medical-glossary",
     "/settings",
-    "/AppointmentPlanner"
+    "/AppointmentPlanner",
   ];
 
   // Hide sidebar on auth pages OR non-existent 404 routes
   const is404 = !validPaths.includes(location.pathname);
   const hideSidebar =
-    location.pathname === "/login" ||
-    location.pathname === "/signup" ||
-    is404;
+    location.pathname === "/login" || location.pathname === "/signup" || is404;
 
   return (
     <>
       <Header
         darkMode={darkMode}
         toggleTheme={toggleTheme}
+        onMobileMenuToggle={toggleMobileSidebar}
       />
 
       <div className="app-layout">
-        {!hideSidebar && <Sidebar />}
+        {/* Render the sidebar only on valid pages */}
+        {!hideSidebar && (
+          <>
+            {/* Sidebar receives its mobile visibility state and close function */}
+            <Sidebar
+              mobileOpen={mobileSidebarOpen}
+              onMobileClose={closeMobileSidebar}
+            />
+
+            {/* Dark overlay appears when the mobile sidebar is open */}
+            {mobileSidebarOpen && (
+              <div
+                className="mobile-sidebar-overlay"
+                onClick={closeMobileSidebar}
+              />
+            )}
+          </>
+        )}
 
         <div className="app-content">
           <Routes>
@@ -88,33 +107,18 @@ function AppShell() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/records" element={<Records />} />
 
-              <Route
-                path="/DocumentVault"
-                element={<DocumentVault />}
-              />
+              <Route path="/DocumentVault" element={<DocumentVault />} />
 
-              <Route
-                path="/HealthInsurance"
-                element={<HealthInsurance />}
-              />
+              <Route path="/HealthInsurance" element={<HealthInsurance />} />
 
-              <Route
-                path="/emergency-id"
-                element={<EmergencyHealthPage />}
-              />
+              <Route path="/emergency-id" element={<EmergencyHealthPage />} />
 
-              <Route
-                path="/medical-glossary"
-                element={<MedicalGlossary />}
-              />
+              <Route path="/medical-glossary" element={<MedicalGlossary />} />
 
               <Route
                 path="/settings"
                 element={
-                  <Settings
-                    darkMode={darkMode}
-                    toggleTheme={toggleTheme}
-                  />
+                  <Settings darkMode={darkMode} toggleTheme={toggleTheme} />
                 }
               />
 
@@ -132,10 +136,7 @@ function AppShell() {
 
       <Footer />
 
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-      />
+      <ToastContainer position="top-right" autoClose={3000} />
     </>
   );
 }
@@ -148,9 +149,7 @@ function App() {
   };
 
   return (
-    <ThemeContext.Provider
-      value={{ darkMode, toggleTheme }}
-    >
+    <ThemeContext.Provider value={{ darkMode, toggleTheme }}>
       <div className={darkMode ? "App dark" : "App"}>
         <BrowserRouter>
           <AppShell />
