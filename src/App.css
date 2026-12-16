@@ -8341,7 +8341,7 @@ body {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  margin-left: 52px;
+  /* margin-left: 52px; */
   padding: 24px 30px;
   background-color: var(--bg);
   color: var(--text);
@@ -16647,5 +16647,122 @@ html[data-reduced-motion="true"] *::after {
   /* Add space above page content without moving the header */
   .app-content > *:not(.header) {
     margin-top: 90px;
+  }
+}
+/* =========================================
+   DOCUMENT VAULT — DARK MODE FIX
+========================================= */
+
+.App.dark .vault-page {
+  --vault-primary: #20b8b1;
+  --vault-primary-dark: #15958f;
+  --vault-primary-soft: #183b3b;
+  --vault-text: #f1f5f9;
+  --vault-muted: #b8c5ce;
+  --vault-border: #334650;
+  --vault-surface: #18242c;
+  --vault-background: #0f171d;
+  --vault-danger: #ff7777;
+
+  background: var(--vault-background);
+  color: var(--vault-text);
+}
+
+/* Storage notice */
+.App.dark .vault-page .vault-notice {
+  background: #1b3435;
+  border-color: #315b5b;
+}
+
+.App.dark .vault-page .vault-notice strong,
+.App.dark .vault-page .vault-notice p {
+  color: #d5e5e5;
+}
+
+/* Section icons */
+.App.dark .vault-page .vault-section-icon {
+  background: #1b3435;
+  border-color: #315b5b;
+  color: #20b8b1;
+}
+/* Appointment Planner — account for fixed sidebar */
+.app-layout:has(.appointment-planner) .app-content {
+  margin-left: 23%;
+  min-width: 0;
+}
+
+/* When sidebar is collapsed */
+.app-layout:has(.sidebar.closed):has(.appointment-planner) .app-content {
+  margin-left: 70px;
+}
+
+/* Mobile sidebar works as an overlay */
+@media (max-width: 600px) {
+  .app-layout:has(.appointment-planner) .app-content {
+    margin-left: 0;
+  }
+}
+
+/* FIX: Appointment Planner mobile layout */
+@media (max-width: 600px) {
+  .appointment-planner {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0 !important;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+
+  .planner-top,
+  .planner-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+  }
+
+  .calendar,
+  .book-appointment,
+  .recent-appointment,
+  .upcoming-appointment {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .custom-calendar {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .calendar-day {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .benefit-content {
+    min-width: 0;
+  }
+
+  .benefit-content h3,
+  .benefit-content p {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+}
+
+/* Medical Glossary — mobile top spacing fix */
+@media (max-width: 600px) {
+  .app-content > .glossary-page {
+    margin-top: 90px !important;
   }
 }
