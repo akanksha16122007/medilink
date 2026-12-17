@@ -296,16 +296,24 @@ useEffect(() => {
       out center tags;
     `;
 
-    const response = await fetch(
-      "https://overpass-api.de/api/interpreter",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({ data: query }),
-      }
-    );
+    // const response = await fetch(
+    //   "https://overpass-api.de/api/interpreter",
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/x-www-form-urlencoded",
+    //     },
+    //     body: new URLSearchParams({ data: query }),
+    //   }
+    // );
+
+    const response = await fetch("/api/overpass", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ query }),
+});
 
     if (!response.ok) {
       throw new Error("Nearby healthcare search failed.");
