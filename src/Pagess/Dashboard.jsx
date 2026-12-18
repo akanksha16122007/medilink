@@ -3,9 +3,23 @@ import { Link } from "react-router-dom";
 import StatCard from "../Components/StatCard";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import QRCode from "react-qr-code";
-import {faPlus,faXmark,faPenToSquare,faTrashCan,faClock,faPills,faBell,faCapsules,faFileMedical,faCalendarCheck,faShieldHalved,faHospital,faUserCheck} from "@fortawesome/free-solid-svg-icons";
+import {
+  faPlus,
+  faXmark,
+  faPenToSquare,
+  faTrashCan,
+  faClock,
+  faPills,
+  faBell,
+  faCapsules,
+  faFileMedical,
+  faCalendarCheck,
+  faShieldHalved,
+  faHospital,
+  faUserCheck,
+} from "@fortawesome/free-solid-svg-icons";
 
-  const createEmptyDoseTime = () => ({
+const createEmptyDoseTime = () => ({
   hour: "",
   minute: "",
   period: "AM",
@@ -41,7 +55,9 @@ const getAppointmentDateTime = (appointment) => {
   if (!appointment?.date || !appointment?.time) return null;
 
   const date = new Date(`${appointment.date}T00:00:00`);
-  const match = appointment.time.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  const match = appointment.time
+    .trim()
+    .match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
 
   if (!match || Number.isNaN(date.getTime())) return null;
 
@@ -70,11 +86,7 @@ const calculateDistanceKm = (lat1, lon1, lat2, lon2) => {
       Math.cos(toRadians(lat2)) *
       Math.sin(lonDifference / 2) ** 2;
 
-  return (
-    earthRadiusKm *
-    2 *
-    Math.atan2(Math.sqrt(value), Math.sqrt(1 - value))
-  );
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
 };
 const readLocalStorageObject = (key) => {
   try {
@@ -86,8 +98,7 @@ const readLocalStorageObject = (key) => {
 
 // Profile form kuch values arrays mein save karta hai,
 // isliye array aur string dono handle honge.
-const getStoredValue = (value) =>
-  Array.isArray(value) ? value[0] : value;
+const getStoredValue = (value) => (Array.isArray(value) ? value[0] : value);
 
 const isProfileValueAdded = (value) => {
   const cleanValue = getStoredValue(value);
@@ -123,7 +134,7 @@ const readDashboardProfileStatus = () => {
   ];
 
   const completedFields = [...personalFields, ...medicalFields].filter(
-    isProfileValueAdded
+    isProfileValueAdded,
   ).length;
 
   const totalFields = personalFields.length + medicalFields.length;
@@ -136,8 +147,7 @@ const readDashboardProfileStatus = () => {
 
   return {
     name:
-      firstAddedValue(personalInfo.name, legacyPersonalDetails.name) ||
-      "User",
+      firstAddedValue(personalInfo.name, legacyPersonalDetails.name) || "User",
     percent: Math.round((completedFields / totalFields) * 100),
     personalCompleted: personalFields.filter(isProfileValueAdded).length,
     medicalCompleted: medicalFields.filter(isProfileValueAdded).length,
@@ -145,12 +155,12 @@ const readDashboardProfileStatus = () => {
   };
 };
 const Dashboard = () => {
- const [profileStatus, setProfileStatus] = useState(
-  readDashboardProfileStatus
-);
+  const [profileStatus, setProfileStatus] = useState(
+    readDashboardProfileStatus,
+  );
 
   const [records] = useState(
-    JSON.parse(localStorage.getItem("medilinkRecords")) || []
+    JSON.parse(localStorage.getItem("medilinkRecords")) || [],
   );
 
   const [appointments] = useState(() => {
@@ -163,9 +173,7 @@ const Dashboard = () => {
 
   const [insurancePolicies] = useState(() => {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem("medilinkHealthPolicy")
-      );
+      const saved = JSON.parse(localStorage.getItem("medilinkHealthPolicy"));
 
       if (Array.isArray(saved)) return saved;
       return saved ? [saved] : [];
@@ -182,79 +190,79 @@ const Dashboard = () => {
   const [manualLocation, setManualLocation] = useState("");
   const [nearbyLocationLabel, setNearbyLocationLabel] = useState("");
   const [medications, setMedications] = useState(() => {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem("medilinkCurrentMedications")
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("medilinkCurrentMedications"),
+      );
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [showMedicationModal, setShowMedicationModal] = useState(false);
+  const [editingMedicationId, setEditingMedicationId] = useState(null);
+  const [medicationForm, setMedicationForm] = useState({
+    name: "",
+    dosage: "",
+    times: [createEmptyDoseTime()],
+    reminderEnabled: false,
+  });
+  const [showEmergencyIdModal, setShowEmergencyIdModal] = useState(false);
+
+  const handleDownloadEmergencyQR = () => {
+    const svg = document.querySelector(".emergency-id-modal-qr svg");
+    if (!svg) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const image = new Image();
+
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      if (!context) return;
+
+      canvas.width = 300;
+      canvas.height = 300;
+      context.drawImage(image, 0, 0, 300, 300);
+
+      const downloadLink = document.createElement("a");
+      downloadLink.download = "Emergency-Health-ID-QR.png";
+      downloadLink.href = canvas.toDataURL("image/png");
+      downloadLink.click();
+    };
+
+    image.src =
+      "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
+  };
+
+  const handlePrintEmergencyId = () => {
+    window.open(
+      `${window.location.origin}/emergency-id?print=true`,
+      "_blank",
+      "noopener,noreferrer",
     );
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-});
-
-const [showMedicationModal, setShowMedicationModal] = useState(false);
-const [editingMedicationId, setEditingMedicationId] = useState(null);
-const [medicationForm, setMedicationForm] = useState({
-  name: "",
-  dosage: "",
-  times: [createEmptyDoseTime()],
-  reminderEnabled: false,
-});
-const [showEmergencyIdModal, setShowEmergencyIdModal] = useState(false);
-
-const handleDownloadEmergencyQR = () => {
-  const svg = document.querySelector(".emergency-id-modal-qr svg");
-  if (!svg) return;
-
-  const svgData = new XMLSerializer().serializeToString(svg);
-  const image = new Image();
-
-  image.onload = () => {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    canvas.width = 300;
-    canvas.height = 300;
-    context.drawImage(image, 0, 0, 300, 300);
-
-    const downloadLink = document.createElement("a");
-    downloadLink.download = "Emergency-Health-ID-QR.png";
-    downloadLink.href = canvas.toDataURL("image/png");
-    downloadLink.click();
   };
 
-  image.src =
-    "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
-};
+  useEffect(() => {
+    const refreshProfileStatus = () => {
+      setProfileStatus(readDashboardProfileStatus());
+    };
 
-const handlePrintEmergencyId = () => {
-  window.open(
-    `${window.location.origin}/emergency-id?print=true`,
-    "_blank",
-    "noopener,noreferrer"
-  );
-};
+    refreshProfileStatus();
 
-useEffect(() => {
-  const refreshProfileStatus = () => {
-    setProfileStatus(readDashboardProfileStatus());
-  };
+    window.addEventListener("focus", refreshProfileStatus);
+    window.addEventListener("storage", refreshProfileStatus);
 
-  refreshProfileStatus();
-
-  window.addEventListener("focus", refreshProfileStatus);
-  window.addEventListener("storage", refreshProfileStatus);
-
-  return () => {
-    window.removeEventListener("focus", refreshProfileStatus);
-    window.removeEventListener("storage", refreshProfileStatus);
-  };
-}, []);
+    return () => {
+      window.removeEventListener("focus", refreshProfileStatus);
+      window.removeEventListener("storage", refreshProfileStatus);
+    };
+  }, []);
   useEffect(() => {
     localStorage.setItem(
       "medilinkCurrentMedications",
-      JSON.stringify(medications)
+      JSON.stringify(medications),
     );
   }, [medications]);
 
@@ -269,10 +277,7 @@ useEffect(() => {
       const appointmentDateTime = getAppointmentDateTime(appointment);
       return appointmentDateTime && appointmentDateTime >= now;
     })
-    .sort(
-      (a, b) =>
-        getAppointmentDateTime(a) - getAppointmentDateTime(b)
-    );
+    .sort((a, b) => getAppointmentDateTime(a) - getAppointmentDateTime(b));
 
   const upcomingAppointments = allUpcomingAppointments.slice(0, 3);
 
@@ -283,39 +288,221 @@ useEffect(() => {
     return expiryDate >= todayISO ? "Active" : "Expired";
   };
 
+  //   const searchNearbyFacilitiesAt = async (latitude, longitude) => {
+  //     setUserCoordinates({ latitude, longitude });
+
+  //     try {
+  //       const query = `
+  //   [out:json][timeout:25];
+  //   (
+  //     nwr["amenity"~"hospital|clinic|doctors|pharmacy"]
+  //       (around:10000,${latitude},${longitude});
+  //     nwr["healthcare"~"hospital|clinic|doctor|pharmacy"]
+  //       (around:10000,${latitude},${longitude});
+  //   );
+  //   out center tags;
+  // `;
+
+  //       const response = await fetch(
+  //         "https://overpass.private.coffee/api/interpreter",
+  //         {
+  //           method: "POST",
+  //           headers: {
+  //             "Content-Type": "application/x-www-form-urlencoded",
+  //           },
+  //           body: new URLSearchParams({ data: query }),
+  //         },
+  //       );
+
+  //       if (!response.ok) {
+  //         throw new Error("Nearby healthcare search failed.");
+  //       }
+
+  //       const data = await response.json();
+  //       console.log("Overpass API response:", data);
+  //       console.log("Facilities found:", data.elements?.length);
+
+  //       const places = (data.elements || [])
+  //         .map((place) => {
+  //           const placeLatitude = place.lat ?? place.center?.lat;
+  //           const placeLongitude = place.lon ?? place.center?.lon;
+
+  //           if (placeLatitude == null || placeLongitude == null) {
+  //             return null;
+  //           }
+
+  //           const facilityTag = place.tags?.amenity || place.tags?.healthcare;
+
+  //           const type = /pharmacy/.test(facilityTag)
+  //             ? "Pharmacy"
+  //             : /clinic|doctor|doctors/.test(facilityTag)
+  //               ? "Clinic"
+  //               : "Hospital";
+
+  //           return {
+  //             id: `${place.type}-${place.id}`,
+  //             name: place.tags?.name || `Nearby ${type}`,
+  //             type,
+  //             latitude: placeLatitude,
+  //             longitude: placeLongitude,
+  //             distance: calculateDistanceKm(
+  //               latitude,
+  //               longitude,
+  //               placeLatitude,
+  //               placeLongitude,
+  //             ),
+  //           };
+  //         })
+  //         .filter(Boolean)
+  //         .sort((a, b) => a.distance - b.distance);
+
+  //       setNearbyPlaces(places);
+
+  //       if (!places.length) {
+  //         setNearbyError(
+  //           "No hospitals, clinics, or pharmacies were found within 5 km.",
+  //         );
+  //       }
+  //     } catch {
+  //       setNearbyError("Could not load nearby healthcare. Please try again.");
+  //     }
+  //   };
+
+  // const searchNearbyFacilitiesAt = async (latitude, longitude) => {
+  //   setUserCoordinates({ latitude, longitude });
+  //   setNearbyError("");
+  //   setNearbyPlaces([]);
+
+  //   try {
+  //     const response = await fetch(
+  //       `/api/nearby-healthcare?lat=${latitude}&lon=${longitude}`,
+  //     );
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       throw new Error(data.error || "Nearby healthcare search failed.");
+  //     }
+
+  //     const places = (data.elements || [])
+  //       .map((place) => {
+  //         const placeLatitude = place.lat ?? place.center?.lat;
+  //         const placeLongitude = place.lon ?? place.center?.lon;
+
+  //         if (placeLatitude == null || placeLongitude == null) {
+  //           return null;
+  //         }
+
+  //         const facilityTag =
+  //           place.tags?.amenity || place.tags?.healthcare || "";
+
+  //         const type = /pharmacy/.test(facilityTag)
+  //           ? "Pharmacy"
+  //           : /clinic|doctor|doctors|health_post|centre/.test(facilityTag)
+  //             ? "Clinic"
+  //             : "Hospital";
+
+  //         return {
+  //           id: `${place.type}-${place.id}`,
+  //           name: place.tags?.name || `Nearby ${type}`,
+  //           type,
+  //           latitude: placeLatitude,
+  //           longitude: placeLongitude,
+  //           distance: calculateDistanceKm(
+  //             latitude,
+  //             longitude,
+  //             placeLatitude,
+  //             placeLongitude,
+  //           ),
+  //         };
+  //       })
+  //       .filter(Boolean)
+  //       .sort((a, b) => a.distance - b.distance);
+
+  //     setNearbyPlaces(places);
+
+  //     if (!places.length) {
+  //       setNearbyError(
+  //         "No hospitals, clinics, or pharmacies were found within 10 km.",
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Nearby healthcare search failed:", error);
+
+  //     setNearbyError(
+  //       error.message || "Could not load nearby healthcare. Please try again.",
+  //     );
+  //   }
+  // };
+
   const searchNearbyFacilitiesAt = async (latitude, longitude) => {
-  setUserCoordinates({ latitude, longitude });
+    setUserCoordinates({ latitude, longitude });
+    setNearbyError("");
+    setNearbyPlaces([]);
 
-  try {
     const query = `
-      [out:json][timeout:25];
-      (
-        nwr["amenity"~"hospital|clinic|pharmacy"]
-          (around:5000,${latitude},${longitude});
-      );
-      out center tags;
-    `;
-
-    const response = await fetch(
-      "https://overpass-api.de/api/interpreter",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({ data: query }),
-      }
+    [out:json][timeout:25];
+    (
+      nwr["amenity"~"hospital|clinic|doctors|pharmacy"]
+        (around:5000,${latitude},${longitude});
+      nwr["healthcare"~"hospital|clinic|doctor|pharmacy|hospital_centre|centre"]
+        (around:5000,${latitude},${longitude});
     );
+    out center tags;
+  `;
 
-  
+    const servers = [
+      "https://overpass.private.coffee/api/interpreter",
+      "https://ovp.dresel.systems/api-as/interpreter",
+      "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+    ];
 
-    if (!response.ok) {
-      throw new Error("Nearby healthcare search failed.");
+    let data = null;
+    let lastError = null;
+
+    for (const url of servers) {
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Accept: "application/json",
+          },
+          body: new URLSearchParams({ data: query }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}`);
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+
+        if (!contentType.includes("json")) {
+          throw new Error("Server did not return JSON.");
+        }
+
+        data = await response.json();
+
+        if (!Array.isArray(data.elements)) {
+          throw new Error("Invalid healthcare data received.");
+        }
+
+        break;
+      } catch (error) {
+        console.error(`Overpass server failed (${url}):`, error);
+        lastError = error;
+      }
     }
 
-    const data = await response.json();
+    if (!data) {
+      setNearbyError(
+        "Healthcare data is temporarily unavailable. Please try again.",
+      );
+      console.error("All healthcare servers failed:", lastError);
+      return;
+    }
 
-    const places = (data.elements || [])
+    const places = data.elements
       .map((place) => {
         const placeLatitude = place.lat ?? place.center?.lat;
         const placeLongitude = place.lon ?? place.center?.lon;
@@ -324,13 +511,13 @@ useEffect(() => {
           return null;
         }
 
-        const amenity = place.tags?.amenity;
-        const type =
-          amenity === "pharmacy"
-            ? "Pharmacy"
-            : amenity === "clinic"
-              ? "Clinic"
-              : "Hospital";
+        const facilityTag = place.tags?.amenity || place.tags?.healthcare || "";
+
+        const type = /pharmacy/.test(facilityTag)
+          ? "Pharmacy"
+          : /clinic|doctor|doctors|health_post|centre/.test(facilityTag)
+            ? "Clinic"
+            : "Hospital";
 
         return {
           id: `${place.type}-${place.id}`,
@@ -342,7 +529,7 @@ useEffect(() => {
             latitude,
             longitude,
             placeLatitude,
-            placeLongitude
+            placeLongitude,
           ),
         };
       })
@@ -353,103 +540,96 @@ useEffect(() => {
 
     if (!places.length) {
       setNearbyError(
-        "No hospitals, clinics, or pharmacies were found within 5 km."
+        "No hospitals, clinics, or pharmacies were found within 5 km.",
       );
     }
-  } catch {
-    setNearbyError("Could not load nearby healthcare. Please try again.");
-  }
-};
+  };
 
-const detectNearbyHospitals = () => {
-  setNearbyError("");
-  setNearbyPlaces([]);
-  setNearbyLocationLabel("your current location");
+  const detectNearbyHospitals = () => {
+    setNearbyError("");
+    setNearbyPlaces([]);
+    setNearbyLocationLabel("your current location");
 
-  if (!navigator.geolocation) {
-    setNearbyLocationLabel("");
-    setNearbyError("Location detection is not supported by this browser.");
-    return;
-  }
-
-  setNearbyLoading(true);
-
-  navigator.geolocation.getCurrentPosition(
-    async ({ coords }) => {
-      await searchNearbyFacilitiesAt(coords.latitude, coords.longitude);
-      setNearbyLoading(false);
-    },
-    () => {
-      setNearbyLoading(false);
+    if (!navigator.geolocation) {
       setNearbyLocationLabel("");
-      setNearbyError("Allow location access to find nearby healthcare.");
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-};
-
-const searchManualLocation = async (event) => {
-  event.preventDefault();
-
-  const locationQuery = manualLocation.trim();
-  if (!locationQuery) return;
-
-  setNearbyError("");
-  setNearbyPlaces([]);
-  setNearbyLoading(true);
-
-  try {
-    const params = new URLSearchParams({
-      q: locationQuery,
-      format: "jsonv2",
-      limit: "1",
-    });
-
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?${params.toString()}`
-    );
-
-    if (!response.ok) {
-      throw new Error("Location lookup failed.");
-    }
-
-    const matches = await response.json();
-    const match = matches[0];
-
-    if (!match) {
-      setNearbyLocationLabel("");
-      setNearbyError(
-        "Location not found. Try an area or city."
-      );
+      setNearbyError("Location detection is not supported by this browser.");
       return;
     }
 
-    const latitude = Number(match.lat);
-    const longitude = Number(match.lon);
+    setNearbyLoading(true);
 
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      throw new Error("Invalid location coordinates.");
-    }
-
-    setNearbyLocationLabel(locationQuery);
-    await searchNearbyFacilitiesAt(latitude, longitude);
-  } catch {
-    setNearbyLocationLabel("");
-    setNearbyError(
-      "Could not find this location. Try an area or city."
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        await searchNearbyFacilitiesAt(coords.latitude, coords.longitude);
+        setNearbyLoading(false);
+      },
+      () => {
+        setNearbyLoading(false);
+        setNearbyLocationLabel("");
+        setNearbyError("Allow location access to find nearby healthcare.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
     );
-  } finally {
-    setNearbyLoading(false);
-  }
-};
+  };
+
+  const searchManualLocation = async (event) => {
+    event.preventDefault();
+
+    const locationQuery = manualLocation.trim();
+    if (!locationQuery) return;
+
+    setNearbyError("");
+    setNearbyPlaces([]);
+    setNearbyLoading(true);
+
+    try {
+      const params = new URLSearchParams({
+        q: locationQuery,
+        format: "jsonv2",
+        limit: "1",
+      });
+
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+      );
+
+      if (!response.ok) {
+        throw new Error("Location lookup failed.");
+      }
+
+      const matches = await response.json();
+      const match = matches[0];
+
+      if (!match) {
+        setNearbyLocationLabel("");
+        setNearbyError("Location not found. Try an area or city.");
+        return;
+      }
+
+      const latitude = Number(match.lat);
+      const longitude = Number(match.lon);
+
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        throw new Error("Invalid location coordinates.");
+      }
+
+      setNearbyLocationLabel(locationQuery);
+      await searchNearbyFacilitiesAt(latitude, longitude);
+    } catch {
+      setNearbyLocationLabel("");
+      setNearbyError("Could not find this location. Try an area or city.");
+    } finally {
+      setNearbyLoading(false);
+    }
+  };
   const resetNearbySearch = () => {
-  setNearbyPlaces([]);
-  setNearbyError("");
-  setUserCoordinates(null);
-  setSelectedFacilityType("All");
-  setManualLocation("");
-  setNearbyLocationLabel("");
-};
+    setNearbyPlaces([]);
+    setNearbyError("");
+    setUserCoordinates(null);
+    setSelectedFacilityType("All");
+    setManualLocation("");
+    setNearbyLocationLabel("");
+  };
 
   const formatDistance = (distance) =>
     distance < 1
@@ -459,8 +639,7 @@ const searchManualLocation = async (event) => {
   const visibleNearbyPlaces = nearbyPlaces
     .filter(
       (place) =>
-        selectedFacilityType === "All" ||
-        place.type === selectedFacilityType
+        selectedFacilityType === "All" || place.type === selectedFacilityType,
     )
     .slice(0, 6);
 
@@ -475,14 +654,14 @@ const searchManualLocation = async (event) => {
     window.open(directionsUrl, "_blank", "noopener,noreferrer");
   };
   const openAddMedication = () => {
-  setEditingMedicationId(null);
-  setMedicationForm({
-    name: "",
-    dosage: "",
-    times: [createEmptyDoseTime()],
-    reminderEnabled: false,
-  });
-  setShowMedicationModal(true);
+    setEditingMedicationId(null);
+    setMedicationForm({
+      name: "",
+      dosage: "",
+      times: [createEmptyDoseTime()],
+      reminderEnabled: false,
+    });
+    setShowMedicationModal(true);
   };
 
   const openEditMedication = (medication) => {
@@ -507,89 +686,82 @@ const searchManualLocation = async (event) => {
     }));
   };
 
-const updateMedicationTime = (index, field, value) => {
-  setMedicationForm((previous) => ({
-    ...previous,
-    times: previous.times.map((time, timeIndex) =>
-      timeIndex === index
-        ? { ...time, [field]: value }
-        : time
-    ),
-  }));
-};
-
-const addMedicationTime = () => {
-  setMedicationForm((previous) => ({
-    ...previous,
-    times: [...previous.times, createEmptyDoseTime()],
-  }));
-};
-
-const removeMedicationTime = (index) => {
-  setMedicationForm((previous) => {
-    const remainingTimes = previous.times.filter(
-      (_, timeIndex) => timeIndex !== index
-    );
-
-    return {
+  const updateMedicationTime = (index, field, value) => {
+    setMedicationForm((previous) => ({
       ...previous,
-      times: remainingTimes.length
-        ? remainingTimes
-        : [createEmptyDoseTime()],
-    };
-  });
-};
+      times: previous.times.map((time, timeIndex) =>
+        timeIndex === index ? { ...time, [field]: value } : time,
+      ),
+    }));
+  };
+
+  const addMedicationTime = () => {
+    setMedicationForm((previous) => ({
+      ...previous,
+      times: [...previous.times, createEmptyDoseTime()],
+    }));
+  };
+
+  const removeMedicationTime = (index) => {
+    setMedicationForm((previous) => {
+      const remainingTimes = previous.times.filter(
+        (_, timeIndex) => timeIndex !== index,
+      );
+
+      return {
+        ...previous,
+        times: remainingTimes.length ? remainingTimes : [createEmptyDoseTime()],
+      };
+    });
+  };
 
   const handleSaveMedication = (event) => {
-        event.preventDefault();
+    event.preventDefault();
 
-        const selectedTimes = medicationForm.times
-          .filter((time) => time.hour && time.minute)
-          .map(
-            (time) =>
-              `${time.hour.padStart(2, "0")}:${time.minute} ${time.period}`
-          );
+    const selectedTimes = medicationForm.times
+      .filter((time) => time.hour && time.minute)
+      .map(
+        (time) => `${time.hour.padStart(2, "0")}:${time.minute} ${time.period}`,
+      );
 
-        if (!selectedTimes.length) return;
+    if (!selectedTimes.length) return;
 
-        const medicationData = {
-          id: editingMedicationId || Date.now(),
-          name: medicationForm.name.trim(),
-          dosage: medicationForm.dosage.trim(),
-          times: selectedTimes,
-          reminderEnabled: medicationForm.reminderEnabled,
-        };
+    const medicationData = {
+      id: editingMedicationId || Date.now(),
+      name: medicationForm.name.trim(),
+      dosage: medicationForm.dosage.trim(),
+      times: selectedTimes,
+      reminderEnabled: medicationForm.reminderEnabled,
+    };
 
-        setMedications((previous) =>
-          editingMedicationId
-            ? previous.map((medication) =>
-                medication.id === editingMedicationId
-                  ? medicationData
-                  : medication
-              )
-            : [medicationData, ...previous]
-        );
+    setMedications((previous) =>
+      editingMedicationId
+        ? previous.map((medication) =>
+            medication.id === editingMedicationId ? medicationData : medication,
+          )
+        : [medicationData, ...previous],
+    );
 
-        setShowMedicationModal(false);
-        setEditingMedicationId(null);
-        setMedicationForm({
-          name: "",
-          dosage: "",
-          times: [createEmptyDoseTime()],
-          reminderEnabled: false,
-        });
-      };
-      const handleDeleteMedication = (id) => {
-        const confirmed = window.confirm(
-          "Remove this medication from your current list?"
-        );
+    setShowMedicationModal(false);
+    setEditingMedicationId(null);
+    setMedicationForm({
+      name: "",
+      dosage: "",
+      times: [createEmptyDoseTime()],
+      reminderEnabled: false,
+    });
+  };
+  const handleDeleteMedication = (id) => {
+    const confirmed = window.confirm(
+      "Remove this medication from your current list?",
+    );
 
-        if (!confirmed) return;
+    if (!confirmed) return;
 
-        setMedications((previous) =>
-          previous.filter((medication) => medication.id !== id)
-        );
-      };
+    setMedications((previous) =>
+      previous.filter((medication) => medication.id !== id),
+    );
+  };
   return (
     <div className="dashboard">
       <section className="dashboard-overview">
@@ -627,21 +799,21 @@ const removeMedicationTime = (index) => {
         />
       </div>
       <section className="dashboard-panel emergency-quick-access">
-  <div>
-    <p className="section-eyebrow">EMERGENCY ACCESS</p>
-    <h3>Emergency Health ID</h3>
-    <p>Open your QR code and essential emergency health information.</p>
-  </div>
+        <div>
+          <p className="section-eyebrow">EMERGENCY ACCESS</p>
+          <h3>Emergency Health ID</h3>
+          <p>Open your QR code and essential emergency health information.</p>
+        </div>
 
-  <button
-    type="button"
-    className="emergency-id-open-button"
-    onClick={() => setShowEmergencyIdModal(true)}
-  >
-    <i className="fa-solid fa-qrcode" aria-hidden="true" />
-    Emergency Health ID
-  </button>
-</section>
+        <button
+          type="button"
+          className="emergency-id-open-button"
+          onClick={() => setShowEmergencyIdModal(true)}
+        >
+          <i className="fa-solid fa-qrcode" aria-hidden="true" />
+          Emergency Health ID
+        </button>
+      </section>
       <div className="dashboard-main-grid">
         <div className="dashboard-left-column">
           <section className="dashboard-panel current-medications-panel">
@@ -649,11 +821,14 @@ const removeMedicationTime = (index) => {
               <div>
                 <p className="section-eyebrow">TREATMENT PLAN</p>
 
-                <h3><FontAwesomeIcon
-                  icon={faCapsules}
-                  className="dashboard-section-icon"
-                  aria-hidden="true"
-                />Current Medications</h3>
+                <h3>
+                  <FontAwesomeIcon
+                    icon={faCapsules}
+                    className="dashboard-section-icon"
+                    aria-hidden="true"
+                  />
+                  Current Medications
+                </h3>
               </div>
 
               <button
@@ -680,11 +855,14 @@ const removeMedicationTime = (index) => {
 
                       <div className="medication-dose-times">
                         <span>
-                        Dose time{medication.times.length > 1 ? "s" : ""}:
-                      </span>
+                          Dose time{medication.times.length > 1 ? "s" : ""}:
+                        </span>
 
                         {medication.times.map((time, index) => (
-                          <span className="medication-time-chip" key={`${time}-${index}`}>
+                          <span
+                            className="medication-time-chip"
+                            key={`${time}-${index}`}
+                          >
                             <FontAwesomeIcon icon={faClock} />
                             {time}
                           </span>
@@ -744,11 +922,14 @@ const removeMedicationTime = (index) => {
               <div>
                 <p className="section-eyebrow">YOUR RECORDS</p>
 
-                <h3><FontAwesomeIcon
-                  icon={faFileMedical}
-                  className="dashboard-section-icon"
-                  aria-hidden="true"
-                />Recent Medical Records</h3>
+                <h3>
+                  <FontAwesomeIcon
+                    icon={faFileMedical}
+                    className="dashboard-section-icon"
+                    aria-hidden="true"
+                  />
+                  Recent Medical Records
+                </h3>
               </div>
 
               <Link to="/records" className="section-link">
@@ -805,11 +986,14 @@ const removeMedicationTime = (index) => {
               <div>
                 <p className="section-eyebrow">SCHEDULE</p>
 
-                <h3><FontAwesomeIcon
-                  icon={faCalendarCheck}
-                  className="dashboard-section-icon"
-                  aria-hidden="true"
-                />Upcoming Appointments</h3>
+                <h3>
+                  <FontAwesomeIcon
+                    icon={faCalendarCheck}
+                    className="dashboard-section-icon"
+                    aria-hidden="true"
+                  />
+                  Upcoming Appointments
+                </h3>
               </div>
 
               <Link to="/AppointmentPlanner" className="section-link">
@@ -844,11 +1028,14 @@ const removeMedicationTime = (index) => {
               <div>
                 <p className="section-eyebrow">COVERAGE</p>
 
-                <h3><FontAwesomeIcon
-                  icon={faShieldHalved}
-                  className="dashboard-section-icon"
-                  aria-hidden="true"
-                />Health Insurance</h3>
+                <h3>
+                  <FontAwesomeIcon
+                    icon={faShieldHalved}
+                    className="dashboard-section-icon"
+                    aria-hidden="true"
+                  />
+                  Health Insurance
+                </h3>
               </div>
 
               <Link to="/HealthInsurance" className="section-link">
@@ -878,8 +1065,6 @@ const removeMedicationTime = (index) => {
               </p>
             )}
           </section>
-
-
         </div>
       </div>
 
@@ -888,11 +1073,14 @@ const removeMedicationTime = (index) => {
           <div>
             <p className="section-eyebrow">LOCATION BASED</p>
 
-            <h3><FontAwesomeIcon
-              icon={faHospital}
-              className="dashboard-section-icon"
-              aria-hidden="true"
-            />Nearby Healthcare</h3>
+            <h3>
+              <FontAwesomeIcon
+                icon={faHospital}
+                className="dashboard-section-icon"
+                aria-hidden="true"
+              />
+              Nearby Healthcare
+            </h3>
             <p>Find hospitals, clinics, and pharmacies near you.</p>
           </div>
 
@@ -917,10 +1105,7 @@ const removeMedicationTime = (index) => {
             )}
           </div>
         </div>
-        <form
-          className="nearby-manual-search"
-          onSubmit={searchManualLocation}
-        >
+        <form className="nearby-manual-search" onSubmit={searchManualLocation}>
           <label htmlFor="nearby-manual-location">
             Enter your location manually
           </label>
@@ -945,7 +1130,10 @@ const removeMedicationTime = (index) => {
           </div>
         </form>
 
-        <div className="nearby-type-filters" aria-label="Filter by facility type">
+        <div
+          className="nearby-type-filters"
+          aria-label="Filter by facility type"
+        >
           {["All", "Hospital", "Clinic", "Pharmacy"].map((type) => (
             <button
               key={type}
@@ -958,12 +1146,14 @@ const removeMedicationTime = (index) => {
               aria-pressed={selectedFacilityType === type}
               onClick={() => setSelectedFacilityType(type)}
             >
-              {{
-            All: "All types",
-            Hospital: "Hospitals",
-            Clinic: "Clinics",
-            Pharmacy: "Pharmacies",
-          }[type]}
+              {
+                {
+                  All: "All types",
+                  Hospital: "Hospitals",
+                  Clinic: "Clinics",
+                  Pharmacy: "Pharmacies",
+                }[type]
+              }
             </button>
           ))}
         </div>
@@ -982,7 +1172,8 @@ const removeMedicationTime = (index) => {
           </p>
         ) : nearbyPlaces.length === 0 ? (
           <p className="nearby-status">
-            Select a facility type, then use your location or enter an area or city to search within 5 km.
+            Select a facility type, then use your location or enter an area or
+            city to search within 5 km.
           </p>
         ) : visibleNearbyPlaces.length > 0 ? (
           <div className="nearby-list">
@@ -1024,7 +1215,14 @@ const removeMedicationTime = (index) => {
           <div>
             <p className="section-eyebrow">YOUR PROFILE</p>
 
-            <h3><FontAwesomeIcon icon={faUserCheck} className="dashboard-section-icon" aria-hidden="true" />Profile Status</h3>
+            <h3>
+              <FontAwesomeIcon
+                icon={faUserCheck}
+                className="dashboard-section-icon"
+                aria-hidden="true"
+              />
+              Profile Status
+            </h3>
           </div>
 
           <strong>{profileStatus.percent}% complete</strong>
@@ -1065,64 +1263,65 @@ const removeMedicationTime = (index) => {
         </Link>
       </section>
       {showEmergencyIdModal && (
-  <div
-    className="emergency-id-modal-overlay"
-    onClick={() => setShowEmergencyIdModal(false)}
-  >
-    <section
-  className="emergency-id-modal"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="emergency-id-modal-title"
-  onClick={(event) => event.stopPropagation()}
->
-  <button
-    type="button"
-    className="emergency-id-modal-close"
-    onClick={() => setShowEmergencyIdModal(false)}
-    aria-label="Close Emergency Health ID"
-  >
-    <i className="fa-solid fa-xmark" aria-hidden="true" />
-  </button>
+        <div
+          className="emergency-id-modal-overlay"
+          onClick={() => setShowEmergencyIdModal(false)}
+        >
+          <section
+            className="emergency-id-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="emergency-id-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="emergency-id-modal-close"
+              onClick={() => setShowEmergencyIdModal(false)}
+              aria-label="Close Emergency Health ID"
+            >
+              <i className="fa-solid fa-xmark" aria-hidden="true" />
+            </button>
 
-  <h3 id="emergency-id-modal-title">
-    Your Emergency Health ID
-  </h3>
+            <h3 id="emergency-id-modal-title">Your Emergency Health ID</h3>
 
-  <div className="emergency-id-modal-qr">
-    <QRCode
-      size={220}
-      value={`${window.location.origin}/emergency-id`}
-    />
-  </div>
+            <div className="emergency-id-modal-qr">
+              <QRCode
+                size={220}
+                value={`${window.location.origin}/emergency-id`}
+              />
+            </div>
 
-  <p className="emergency-id-modal-description">
-    Scan this QR Code to view your Emergency Health ID
-  </p>
+            <p className="emergency-id-modal-description">
+              Scan this QR Code to view your Emergency Health ID
+            </p>
 
-  <Link to="/profile" className="emergency-id-profile-link">
-    <i className="fa-solid fa-link" aria-hidden="true" />
-    <span>Linked to your secure Health Profile</span>
-  </Link>
+            <Link to="/profile" className="emergency-id-profile-link">
+              <i className="fa-solid fa-link" aria-hidden="true" />
+              <span>Linked to your secure Health Profile</span>
+            </Link>
 
-  <div className="emergency-id-modal-actions">
-    <button type="button" onClick={handleDownloadEmergencyQR}>
-      <i className="fa-solid fa-circle-arrow-down" aria-hidden="true" />
-      Download QR Code
-    </button>
+            <div className="emergency-id-modal-actions">
+              <button type="button" onClick={handleDownloadEmergencyQR}>
+                <i
+                  className="fa-solid fa-circle-arrow-down"
+                  aria-hidden="true"
+                />
+                Download QR Code
+              </button>
 
-    <button
-      type="button"
-      className="emergency-id-print-button"
-      onClick={handlePrintEmergencyId}
-    >
-      <i className="fa-solid fa-print" aria-hidden="true" />
-      Print ID
-    </button>
-  </div>
-</section>
-  </div>
-)}
+              <button
+                type="button"
+                className="emergency-id-print-button"
+                onClick={handlePrintEmergencyId}
+              >
+                <i className="fa-solid fa-print" aria-hidden="true" />
+                Print ID
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       {showMedicationModal && (
         <div className="medication-modal-overlay">
           <section
@@ -1139,7 +1338,7 @@ const removeMedicationTime = (index) => {
                 </h3>
               </div>
 
-             <button
+              <button
                 type="button"
                 className="medication-modal-close"
                 onClick={() => setShowMedicationModal(false)}
@@ -1191,32 +1390,52 @@ const removeMedicationTime = (index) => {
                       required
                       aria-label={`Dose ${index + 1} hour`}
                     >
-                      <option value="" disabled>Hour</option>
+                      <option value="" disabled>
+                        Hour
+                      </option>
                       {Array.from({ length: 12 }, (_, hourIndex) => {
                         const hour = String(hourIndex + 1);
-                        return <option key={hour} value={hour}>{hour}</option>;
+                        return (
+                          <option key={hour} value={hour}>
+                            {hour}
+                          </option>
+                        );
                       })}
                     </select>
 
                     <select
                       value={time.minute}
                       onChange={(event) =>
-                        updateMedicationTime(index, "minute", event.target.value)
+                        updateMedicationTime(
+                          index,
+                          "minute",
+                          event.target.value,
+                        )
                       }
                       required
                       aria-label={`Dose ${index + 1} minute`}
                     >
-                      <option value="" disabled>Minute</option>
+                      <option value="" disabled>
+                        Minute
+                      </option>
                       {Array.from({ length: 60 }, (_, minuteIndex) => {
                         const minute = String(minuteIndex).padStart(2, "0");
-                        return <option key={minute} value={minute}>{minute}</option>;
+                        return (
+                          <option key={minute} value={minute}>
+                            {minute}
+                          </option>
+                        );
                       })}
                     </select>
 
                     <select
                       value={time.period}
                       onChange={(event) =>
-                        updateMedicationTime(index, "period", event.target.value)
+                        updateMedicationTime(
+                          index,
+                          "period",
+                          event.target.value,
+                        )
                       }
                       aria-label={`Dose ${index + 1} AM or PM`}
                     >
@@ -1284,6 +1503,5 @@ const removeMedicationTime = (index) => {
     </div>
   );
 };
-
 
 export default Dashboard;
