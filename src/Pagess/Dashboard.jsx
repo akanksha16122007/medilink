@@ -452,9 +452,9 @@ const Dashboard = () => {
   `;
 
     const servers = [
-      "https://overpass.private.coffee/api/interpreter",
       "https://ovp.dresel.systems/api-as/interpreter",
       "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+      "https://overpass.private.coffee/api/interpreter",
     ];
 
     let data = null;
