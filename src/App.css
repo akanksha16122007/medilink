@@ -8341,7 +8341,7 @@ body {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  margin-left: 52px;
+  margin-left: 0;
   padding: 24px 30px;
   background-color: var(--bg);
   color: var(--text);
@@ -16647,5 +16647,387 @@ html[data-reduced-motion="true"] *::after {
   /* Add space above page content without moving the header */
   .app-content > *:not(.header) {
     margin-top: 90px;
+  }
+}
+
+/* =========================================
+   DOCUMENT VAULT - DARK MODE
+========================================= */
+
+.App.dark .vault-page {
+  --vault-primary: #55b8b0;
+  --vault-primary-dark: #72cbc2;
+  --vault-primary-soft: #203b3b;
+  --vault-text: #edf4f3;
+  --vault-muted: #aabbb8;
+  --vault-border: #354a4b;
+  --vault-surface: #18242c;
+  --vault-background: #101c23;
+  --vault-danger: #ff7777;
+
+  color: var(--vault-text);
+  background: transparent;
+}
+
+.App.dark .vault-notice {
+  background: #203438;
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-notice strong {
+  color: #c4e9e2;
+}
+
+.App.dark .vault-notice p {
+  color: var(--vault-muted);
+}
+
+.App.dark .vault-panel,
+.App.dark .vault-card,
+.App.dark .vault-modal,
+.App.dark .vault-modal-footer,
+.App.dark .vault-selected-file,
+.App.dark .vault-secondary-btn {
+  background: var(--vault-surface);
+  color: var(--vault-text);
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-field input,
+.App.dark .vault-field select,
+.App.dark .vault-search,
+.App.dark .vault-search input,
+.App.dark .vault-filter {
+  background: #202f38;
+  color: var(--vault-text);
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-field input::placeholder,
+.App.dark .vault-search input::placeholder {
+  color: #9aabae;
+}
+
+.App.dark .vault-field select option,
+.App.dark .vault-filter option {
+  background: #202f38;
+  color: var(--vault-text);
+}
+
+.App.dark .vault-file-box,
+.App.dark .vault-empty {
+  background: #1c2b33;
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-upload-symbol,
+.App.dark .vault-section-icon,
+.App.dark .vault-document-icon,
+.App.dark .vault-empty-icon {
+  background: #25413f;
+  color: #80d4c9;
+}
+
+.App.dark .vault-category,
+.App.dark .vault-count {
+  background: #263b40;
+  color: #bce8df;
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-card-title,
+.App.dark .vault-modal-title h2,
+.App.dark .vault-section-heading h2,
+.App.dark .vault-empty h3 {
+  color: var(--vault-text);
+}
+
+.App.dark .vault-subtitle,
+.App.dark .vault-section-heading p,
+.App.dark .vault-file-content p,
+.App.dark .vault-filename,
+.App.dark .vault-card-meta,
+.App.dark .vault-results-line,
+.App.dark .vault-form-hint,
+.App.dark .vault-empty p,
+.App.dark .vault-preview-details,
+.App.dark .vault-modal-title > p {
+  color: var(--vault-muted);
+}
+
+.App.dark .vault-preview-content {
+  background: #101a20;
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-toast {
+  background: #203139;
+  color: var(--vault-text);
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-toast-close,
+.App.dark .vault-selected-file button,
+.App.dark .vault-search button {
+  color: var(--vault-text);
+}
+
+.App.dark .vault-modal-header,
+.App.dark .vault-preview-details {
+  border-color: var(--vault-border);
+}
+
+.App.dark .vault-modal-close {
+  color: var(--vault-text);
+  background: #263840;
+}
+
+.App.dark .vault-secondary-btn:hover {
+  background: #263a40;
+}
+
+.App.dark .vault-card {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.App.dark .vault-card:hover {
+  border-color: #527a78;
+}
+
+.App.dark .vault-file-box {
+  color: var(--vault-text);
+}
+
+/* =========================================
+   APPOINTMENT PLANNER - FINAL LAYOUT FIX
+========================================= */
+
+/* Main planner alignment */
+.appointment-planner {
+  width: 100%;
+  max-width: 1400px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 24px 30px;
+  box-sizing: border-box;
+}
+
+/* Top section: Calendar + Book Appointment */
+.appointment-planner .planner-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: stretch;
+  margin: 0;
+}
+
+.appointment-planner .calendar,
+.appointment-planner .book-appointment {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 300px;
+  margin: 0;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+/* Book Appointment card */
+.appointment-planner .book-appointment {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+.appointment-planner .book-appointment > button {
+  margin: 12px 0 20px !important;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.appointment-planner .appointment-benefits {
+  width: 100%;
+  margin-top: 0;
+  box-sizing: border-box;
+}
+
+/* Bottom section */
+.appointment-planner .planner-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.appointment-planner .recent-appointment,
+.appointment-planner .upcoming-appointment {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.appointment-planner .appointments-list {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Time slot layout */
+.appointment-planner .time-accordion-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 10px 0 16px;
+}
+
+.appointment-planner .time-accordion {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.appointment-planner .time-accordion > button {
+  width: 100%;
+  margin: 0 !important;
+  position: static;
+  left: auto;
+  top: auto;
+}
+
+.appointment-planner .time-accordion > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.appointment-planner .time-accordion > div > button {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .appointment-planner {
+    padding: 22px 20px;
+  }
+
+  .appointment-planner .planner-top,
+  .appointment-planner .planner-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .appointment-planner .calendar,
+  .appointment-planner .book-appointment {
+    min-height: 0;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .app-content > .appointment-planner {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 90px auto 0;
+    padding: 16px 0;
+    box-sizing: border-box;
+  }
+
+  .appointment-planner .header-div {
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .appointment-planner .header-div h2 {
+    font-size: 21px;
+    line-height: 1.4;
+  }
+
+  .appointment-planner .planner-top,
+  .appointment-planner .planner-bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+  }
+
+  .appointment-planner .calendar,
+  .appointment-planner .book-appointment,
+  .appointment-planner .recent-appointment,
+  .appointment-planner .upcoming-appointment {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 18px;
+    box-sizing: border-box;
+  }
+
+  .appointment-planner .appointments-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .appointment-planner .time-accordion-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .appointment-planner .modal-content {
+    width: calc(100% - 24px);
+    max-width: 480px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 901px) {
+  .app-content > .appointment-planner {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto !important;
+    transform: none !important;
+    position: relative;
+    left: 0 !important;
+    box-sizing: border-box;
+  }
+}
+
+/* FIX: Appointment Planner parent alignment */
+
+/* Desktop - sidebar open */
+@media (min-width: 601px) {
+  .app-layout:has(.appointment-planner) .app-content {
+    margin-left: 23%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Desktop - sidebar collapsed */
+  .app-layout:has(.sidebar.closed):has(.appointment-planner) .app-content {
+    margin-left: 70px;
+  }
+}
+
+/* Mobile - sidebar becomes a drawer */
+@media (max-width: 600px) {
+  .app-layout:has(.appointment-planner) .app-content {
+    margin-left: 0;
+    min-width: 0;
+  }
+}
+/* Medical Glossary - Mobile Top Spacing */
+@media (max-width: 600px) {
+  .app-content > .glossary-page {
+    margin-top: 90px !important;
   }
 }
